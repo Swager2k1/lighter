@@ -661,41 +661,76 @@
       "createdAt": 1795873698187,
       "updatedAt": 1795873698187,
       "entryJournalMarker": "[open:w2:COIN:1795873698187]"
+    },
+    {
+      "id": "AMZN_W1",
+      "symbol": "AMZN",
+      "walletSlot": "w1",
+      "active": true,
+      "legs": [
+        {
+          "id": "rh_amzn_w1_short",
+          "name": "RH W1 (Short)",
+          "venue": "lighter",
+          "size": 117,
+          "entryPrice": 255.18856675213675,
+          "side": "short",
+          "margin": 4272.11,
+          "leverage": 6.99,
+          "liquidationPrice": 283.2061815533981,
+          "walletAddress": "0xf5FC58036A680707DB6E7df869bb616A6d35aF7f"
+        },
+        {
+          "id": "core_amzn_w1_long",
+          "name": "Core W1 (Long)",
+          "venue": "lighter",
+          "size": 117,
+          "entryPrice": 255.3875318205128,
+          "side": "long",
+          "margin": 4268.62,
+          "leverage": 7,
+          "liquidationPrice": 195.51940803595033,
+          "walletAddress": "0xf5FC58036A680707DB6E7df869bb616A6d35aF7f"
+        }
+      ],
+      "createdAt": 1795957919999,
+      "updatedAt": 1795957919999,
+      "entryJournalMarker": "[open:w1:AMZN:1795957919999]"
     }
   ],
   "currentHedge": {
-    "id": "SNDK_W1",
-    "symbol": "SNDK",
+    "id": "AMZN_W1",
+    "symbol": "AMZN",
     "walletSlot": "w1",
     "active": true,
     "legs": [
       {
-        "id": "rh_sndk_w1_short",
+        "id": "rh_amzn_w1_short",
         "name": "RH W1 (Short)",
         "venue": "lighter",
-        "size": 340.9,
-        "entryPrice": 87.35660896450572,
+        "size": 117,
+        "entryPrice": 255.18856675213675,
         "side": "short",
-        "margin": 4254.27,
-        "leverage": 7,
-        "liquidationPrice": 106.19258142984442,
+        "margin": 4272.11,
+        "leverage": 6.99,
+        "liquidationPrice": 283.2061815533981,
         "walletAddress": "0xf5FC58036A680707DB6E7df869bb616A6d35aF7f"
       },
       {
-        "id": "core_sndk_w1_long",
+        "id": "core_amzn_w1_long",
         "name": "Core W1 (Long)",
         "venue": "lighter",
-        "size": 340.9,
-        "entryPrice": 87.43949468172485,
+        "size": 117,
+        "entryPrice": 255.3875318205128,
         "side": "long",
-        "margin": 4258.3,
+        "margin": 4268.62,
         "leverage": 7,
-        "liquidationPrice": 64.15184585678298,
+        "liquidationPrice": 195.51940803595033,
         "walletAddress": "0xf5FC58036A680707DB6E7df869bb616A6d35aF7f"
       }
     ],
-    "createdAt": 1795957741280,
-    "updatedAt": 1795957741280,
-    "entryJournalMarker": "[open:w1:SNDK:1795957741280]"
+    "createdAt": 1795957919999,
+    "updatedAt": 1795957919999,
+    "entryJournalMarker": "[open:w1:AMZN:1795957919999]"
   }
 }
