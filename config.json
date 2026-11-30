@@ -666,7 +666,7 @@
       "id": "AMZN_W1",
       "symbol": "AMZN",
       "walletSlot": "w1",
-      "active": true,
+      "active": false,
       "legs": [
         {
           "id": "rh_amzn_w1_short",
@@ -694,7 +694,7 @@
         }
       ],
       "createdAt": 1795957919999,
-      "updatedAt": 1795957919999,
+      "updatedAt": 1796046675566,
       "entryJournalMarker": "[open:w1:AMZN:1795957919999]"
     }
   ],
@@ -702,7 +702,7 @@
     "id": "AMZN_W1",
     "symbol": "AMZN",
     "walletSlot": "w1",
-    "active": true,
+    "active": false,
     "legs": [
       {
         "id": "rh_amzn_w1_short",
@@ -730,7 +730,7 @@
       }
     ],
     "createdAt": 1795957919999,
-    "updatedAt": 1795957919999,
+    "updatedAt": 1796046675566,
     "entryJournalMarker": "[open:w1:AMZN:1795957919999]"
   }
 }
