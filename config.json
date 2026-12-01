@@ -701,7 +701,7 @@
       "id": "TSLA_W1",
       "symbol": "TSLA",
       "walletSlot": "w1",
-      "active": true,
+      "active": false,
       "legs": [
         {
           "id": "rh_tsla_w1_short",
@@ -729,7 +729,7 @@
         }
       ],
       "createdAt": 1796050704141,
-      "updatedAt": 1796050704141,
+      "updatedAt": 1796137242479,
       "entryJournalMarker": "[open:w1:TSLA:1796050704141]"
     },
     {
