@@ -737,7 +737,7 @@
       "id": "MU_W1",
       "symbol": "MU",
       "walletSlot": "w1",
-      "active": true,
+      "active": false,
       "legs": [
         {
           "id": "rh_mu_w1_short",
@@ -765,7 +765,7 @@
         }
       ],
       "createdAt": 1796162915863,
-      "updatedAt": 1796162915863,
+      "updatedAt": 1796245474797,
       "entryJournalMarker": "[open:w1:MU:1796162915863]"
     }
   ],
@@ -773,7 +773,7 @@
     "id": "MU_W1",
     "symbol": "MU",
     "walletSlot": "w1",
-    "active": true,
+    "active": false,
     "legs": [
       {
         "id": "rh_mu_w1_short",
@@ -801,7 +801,7 @@
       }
     ],
     "createdAt": 1796162915863,
-    "updatedAt": 1796162915863,
+    "updatedAt": 1796245474797,
     "entryJournalMarker": "[open:w1:MU:1796162915863]"
   }
 }
