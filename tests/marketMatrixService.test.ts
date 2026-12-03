@@ -5,6 +5,7 @@ import {
   calculateDynamicNotional,
   formatTopCardsMessage,
   generateCanonicalMarkdownFile,
+  scanCanonicalMarketMatrix,
   sortMarketMatrixRows,
   OrderbookLevel,
   MarketMatrixRow,
@@ -331,4 +332,49 @@ test('close quote uses the entire requested base quantity or reports insufficien
   assert.equal(fillBookQuantity(levels, 2)?.average, 150);
   assert.equal(fillBookQuantity(levels, 1)?.average, 100);
   assert.equal(fillBookQuantity(levels, 3), null);
+});
+
+test('entry matrix switches both RWA execution sides at the W17 boundary and keeps crypto directions', async (t) => {
+  const symbols = ['MU', 'ANT', 'QQQ', 'XAU', 'BTC'];
+  t.mock.method(globalThis, 'fetch', async (input: string) => {
+    const url = new URL(input);
+    const rh = url.hostname === 'api.rh.lighter.xyz';
+    if (url.pathname.endsWith('/account')) {
+      return Response.json({ accounts: [{ total_asset_value: '100', available_balance: '100', positions: [] }] });
+    }
+    if (url.pathname.endsWith('/orderBookDetails')) {
+      return Response.json({ order_book_details: symbols.map((symbol, market_id) => ({
+        symbol, market_id, status: 'active', open_interest: 20, supported_size_decimals: 2,
+        min_quote_amount: symbol === 'MU' ? (rh ? '700' : '600') : '1',
+      })) });
+    }
+    return Response.json({
+      bids: [{ price: rh ? '90' : '100', size: '100' }],
+      asks: [{ price: rh ? '91' : '101', size: '100' }],
+    });
+  });
+
+  const previous = await scanCanonicalMarketMatrix('open', 'w1', new Date('2026-12-03T21:59:59Z'));
+  const current = await scanCanonicalMarketMatrix('open', 'w1', new Date('2026-12-03T22:00:00Z'));
+  const prior = JSON.parse(previous.fileContent);
+  const active = JSON.parse(current.fileContent);
+  assert.equal(prior.hedge_boost_week, 'W16');
+  assert.equal(active.hedge_boost_week, 'W17');
+  assert.match(current.topCardsText, /W17/);
+  assert.match(current.topCardsText, /RH LONG.*Core SHORT/);
+  assert.match(current.topCardsText, /RH SHORT.*Core LONG/);
+  for (const symbol of symbols) {
+    const old = prior.markets.find((row: { symbol: string }) => row.symbol === symbol);
+    const row = active.markets.find((row: { symbol: string }) => row.symbol === symbol);
+    assert.equal(old.rh_side, 'short');
+    assert.equal(old.core_side, 'long');
+    assert.equal(row.rh_side, symbol === 'BTC' ? 'short' : 'long');
+    assert.equal(row.core_side, symbol === 'BTC' ? 'long' : 'short');
+    assert.equal(row.walls_rh_book_side, symbol === 'BTC' ? 'bid' : 'ask');
+    assert.equal(row.walls_core_book_side, symbol === 'BTC' ? 'ask' : 'bid');
+    assert.equal(row.edge_spread_pct, symbol === 'BTC' ? '12.222%' : '-9%');
+    const prices = symbol === 'BTC' ? { sell: 90, buy: 101 } : { sell: 100, buy: 91 };
+    assert.deepEqual(row.estimated_prices_100pct, symbol === 'MU' ? null : prices);
+    assert.deepEqual(row.estimated_prices_50pct, symbol === 'MU' ? null : prices);
+  }
 });

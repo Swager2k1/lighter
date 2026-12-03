@@ -58,19 +58,22 @@ export interface MarketMatrixRow {
   halfPrices?: { sell: number; buy: number };
   observedAt?: string;
   unavailableReason?: string;
+  rhBookSide?: 'bid' | 'ask';
 }
 
 export const KNOWN_STOCKS = new Set([
-  'AAPL', 'AMD', 'AMZN', 'BABA', 'COIN', 'GOOGL', 'INTC', 'META', 'MSFT',
-  'MU', 'NVDA', 'ORCL', 'PLTR', 'SKHY', 'SNDK', 'TSLA', 'TSM', 'BMNR'
+  'AAPL', 'AMC', 'AMD', 'AMZN', 'ANT', 'ASTS', 'BABA', 'BE', 'BMNR', 'CLSK',
+  'COIN', 'CRCL', 'CRWV', 'GOOGL', 'INTC', 'IREN', 'LUNR', 'MCD', 'META',
+  'MSFT', 'MSTR', 'MU', 'NVDA', 'ORCL', 'PLTR', 'QBTS', 'RGTI', 'SAMSUNGUSD',
+  'SKHY', 'SKHYNIXUSD', 'SMCI', 'SNDK', 'SOFI', 'TSLA', 'TSM', 'UBER', 'USAR', 'WULF',
 ]);
 
 export const KNOWN_PRE_IPO = new Set([
-  'SHEIN', 'CRWV', 'CRCL', 'SPCX', 'OPENAI', 'ANTHROPIC'
+  'SHEIN', 'SPCX', 'OPENAI', 'ANTHROPIC'
 ]);
 
 export const KNOWN_ETF = new Set([
-  'QQQ', 'SPY', 'SOXL', 'SPX', 'IWM'
+  'QQQ', 'SPY', 'SOXL', 'SPX', 'IWM', 'SGOV', 'SLV', 'USO'
 ]);
 
 export const KNOWN_COMMODITIES = new Set([
@@ -121,6 +124,22 @@ export function getAssetType(symbol: string): 'Stock' | 'Pre-IPO' | 'ETF' | 'Com
   if (KNOWN_ETF.has(norm)) return 'ETF';
   if (KNOWN_COMMODITIES.has(norm)) return 'Commodity';
   return 'Crypto';
+}
+
+function getHedgeBoostSchedule(at: Date) {
+  // The docs give calendar dates without a cutoff time. Switch at midnight in the bot owner's timezone.
+  const day = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(at);
+  if (day < '2026-11-27') return undefined;
+  if (day < '2026-12-04') return { week: 'W16', dates: '27.11–03.12', reverseRwa: false, confirmed: true };
+  return { week: 'W17', dates: '04.12–10.12', reverseRwa: true, confirmed: day <= '2026-12-10' };
+}
+
+type HedgeBoostSchedule = ReturnType<typeof getHedgeBoostSchedule>;
+
+function formatWall(level?: OrderbookLevel): string {
+  return level ? `$${level.price} ($${Math.round(level.price * level.size)})` : '—';
 }
 
 export function getAssetMacroRisk(symbol: string): string {
@@ -311,8 +330,9 @@ export function formatTopCardsMessage(params: {
   sizing: DynamicNotionalSizing;
   topRows: MarketMatrixRow[];
   mode: 'open' | 'close';
+  hedgeBoost?: HedgeBoostSchedule;
 }): string {
-  const { walletsSummary, sizing, topRows, mode } = params;
+  const { walletsSummary, sizing, topRows, mode, hedgeBoost } = params;
   const title = mode === 'open' ? '🚀 ТОП-5 ДЛЯ ВХОДА В СВЯЗКУ (/o)' : '🛑 ТОП-5 РАСХОДОВ НА ЗАКРЫТИЕ (/c)';
 
   const lines = [
@@ -325,7 +345,15 @@ export function formatTopCardsMessage(params: {
   ];
 
   if (mode === 'open') {
-    lines.push('RH SHORT + Core LONG. Оценка предполагает одновременный вход по двум стаканам при плече 7×, без комиссий и funding. Между исполнениями ног спред может измениться.', '');
+    if (hedgeBoost) {
+      lines.push(hedgeBoost.confirmed
+        ? `*${hedgeBoost.week} (${hedgeBoost.dates}) · хедж-буст 2.5× для недельных поинтов*`
+        : `Направления последней опубликованной недели ${hedgeBoost.week} (${hedgeBoost.dates}). Буст на текущую неделю не подтверждён.`);
+    }
+    lines.push(hedgeBoost?.reverseRwa
+      ? 'Акции, Pre-IPO, ETF и сырьё: *RH LONG / Core SHORT*. Крипто: *RH SHORT / Core LONG*.'
+      : 'Все категории: *RH SHORT / Core LONG*.');
+    lines.push('Оценка по двум стаканам при плече 7×, без комиссий и funding. Между исполнениями ног спред может измениться.', '');
   }
 
   lines.push(
@@ -350,11 +378,14 @@ export function formatTopCardsMessage(params: {
 
     lines.push(
       `${idx + 1}. *$${r.symbol}* ${categoryBadge} (${r.earningsText})`,
+      ...(mode === 'open' && r.rhBookSide ? [r.rhBookSide === 'ask'
+        ? '   • *RH LONG / Core SHORT*'
+        : '   • *RH SHORT / Core LONG*'] : []),
       `   🔹 *100% — полный объём*   *${full}*${r.availableFull !== false && r.fullSize ? ' · ' + r.fullSize + ' ' + r.symbol : ''}`,
       `   🔸 *50% — половина объёма*   *${half}*${r.availableHalf !== false && r.halfSize ? ' · ' + r.halfSize + ' ' + r.symbol : ''}`,
       ...(r.observedAt ? [`   • Стаканы получены в ${r.observedAt.slice(11, 19)} UTC`] : []),
       `   • OI RH: *${formatCompactUsd(r.oiRobinhoodUsd)}* 🟢 | OI Arb: *${formatCompactUsd(r.oiArbitrumUsd)}*`,
-      `   • Стенки RH/Arb: *${r.wallRhL1}* / *${r.wallArbL1}* (макс 1 стенка: $${r.maxEntryWallUsd})`,
+      `   • Стенки RH/Core: *${r.wallRhL1}* / *${r.wallArbL1}* (макс 1 стенка: $${r.maxEntryWallUsd})`,
       `   • Спред краёв: *${r.edgeSpreadPct}%*`,
       ``
     );
@@ -364,7 +395,10 @@ export function formatTopCardsMessage(params: {
   return lines.join('\n');
 }
 
-export function generateCanonicalJsonFile(rows: MarketMatrixRow[], sizing: DynamicNotionalSizing, wallet?: string, mode: 'open' | 'close' = 'open'): string {
+export function generateCanonicalJsonFile(
+  rows: MarketMatrixRow[], sizing: DynamicNotionalSizing, wallet?: string, mode: 'open' | 'close' = 'open',
+  hedgeBoost?: HedgeBoostSchedule,
+): string {
   // 1. Разделение на три секции: Бусты -> Акции (без буста) -> Другие рынки (без буста)
   const boosts = rows.filter((r) => r.hasEarningsBoost);
   const stocks = rows.filter((r) => r.isStock && !r.hasEarningsBoost);
@@ -399,6 +433,10 @@ export function generateCanonicalJsonFile(rows: MarketMatrixRow[], sizing: Dynam
       divider = '══════════ ДРУГИЕ РЫНКИ (CRYPTO / ETF / COMMODITIES / PRE-IPO) ══════════';
     }
 
+    const rhBookSide = r.rhBookSide ?? (mode === 'open' ? 'bid' : 'ask');
+    const rhBuys = rhBookSide === 'ask';
+    const rhWalls = `${r.wallRhL1} / ${r.wallRhL2}`;
+    const coreWalls = `${r.wallArbL1} / ${r.wallArbL2}`;
     return {
       ...(divider ? { divider } : {}),
       rank: index + 1,
@@ -407,6 +445,9 @@ export function generateCanonicalJsonFile(rows: MarketMatrixRow[], sizing: Dynam
       loss_market_50pct: r.availableHalf === false ? null : formatScenarioLoss(r.loss50Usd, r.loss50Pct),
       estimated_prices_100pct: r.availableFull === false ? null : r.fullPrices ?? null,
       estimated_prices_50pct: r.availableHalf === false ? null : r.halfPrices ?? null,
+      ...(mode === 'open' ? { rh_side: rhBuys ? 'long' : 'short', core_side: rhBuys ? 'short' : 'long' } : {}),
+      buy_venue: rhBuys ? 'RH' : 'Core',
+      sell_venue: rhBuys ? 'Core' : 'RH',
       type: r.type,
       is_stock: r.isStock,
       has_boost: r.hasEarningsBoost,
@@ -420,8 +461,11 @@ export function generateCanonicalJsonFile(rows: MarketMatrixRow[], sizing: Dynam
       unavailable_reason: r.unavailableReason ?? null,
       oi_robinhood: formatCompactUsd(r.oiRobinhoodUsd),
       oi_arbitrum: formatCompactUsd(r.oiArbitrumUsd),
-      walls_rh_bid_l1_l2: `${r.wallRhL1} / ${r.wallRhL2}`,
-      walls_arb_ask_l1_l2: `${r.wallArbL1} / ${r.wallArbL2}`,
+      walls_rh_book_side: rhBookSide,
+      walls_core_book_side: rhBuys ? 'bid' : 'ask',
+      walls_rh_l1_l2: rhWalls,
+      walls_core_l1_l2: coreWalls,
+      ...(!rhBuys ? { walls_rh_bid_l1_l2: rhWalls, walls_arb_ask_l1_l2: coreWalls } : {}),
       max_entry_wall_usd: `$${r.maxEntryWallUsd}`,
       edge_spread_pct: `${r.edgeSpreadPct}%`,
       macro_risk: r.macroRisk,
@@ -432,7 +476,12 @@ export function generateCanonicalJsonFile(rows: MarketMatrixRow[], sizing: Dynam
   const data = {
     generated_at: new Date().toISOString(),
     wallet,
-    direction: mode === 'open' ? 'RH SHORT / Core LONG' : 'RH buy / Core sell',
+    direction: mode === 'close' ? 'RH buy / Core sell'
+      : orderedMarkets.some((row) => row.rhBookSide === 'ask') ? 'Per market (rh_side / core_side)' : 'RH SHORT / Core LONG',
+    ...(hedgeBoost ? {
+      hedge_boost_week: hedgeBoost.week,
+      hedge_boost_multiplier: hedgeBoost.confirmed ? 2.5 : null,
+    } : {}),
     includes_fees_or_funding: false,
     estimate_assumption: 'Одновременное исполнение двух ног по видимой глубине на момент получения стаканов. Между сделками цены и доступный объём могут измениться.',
     portfolio_equity_usd: Number.isFinite(sizing.totalEquity) ? sizing.totalEquity : null,
@@ -512,7 +561,8 @@ export async function fetchOrderBookOrders(
 
 export async function scanCanonicalMarketMatrix(
   mode: 'open' | 'close' = 'open',
-  targetWalletArg?: 'w1' | 'w2' | 'all'
+  targetWalletArg?: 'w1' | 'w2' | 'all',
+  now = new Date(),
 ): Promise<{
   topCardsText: string;
   fileContent: string;
@@ -552,6 +602,7 @@ export async function scanCanonicalMarketMatrix(
     }).then((r) => r.json() as Promise<{
       order_book_details?: Array<{
         symbol: string;
+        market_type?: string;
         market_id: number;
         supported_size_decimals?: number;
         size_decimals?: number;
@@ -573,6 +624,7 @@ export async function scanCanonicalMarketMatrix(
     }).then((r) => r.json() as Promise<{
       order_book_details?: Array<{
         symbol: string;
+        market_type?: string;
         market_id: number;
         supported_size_decimals?: number;
         size_decimals?: number;
@@ -594,11 +646,11 @@ export async function scanCanonicalMarketMatrix(
   const rhDetails = (rhBooksRes.status === 'fulfilled' && rhBooksRes.value?.order_book_details) || [];
   const arbDetails = (arbBooksRes.status === 'fulfilled' && arbBooksRes.value?.order_book_details) || [];
 
-  const rhMap = new Map(rhDetails.map((b) => [b.symbol.toUpperCase(), b]));
-  const arbMap = new Map(arbDetails.map((b) => [b.symbol.toUpperCase(), b]));
+  const rhMap = new Map(rhDetails.filter((b) => !b.market_type || b.market_type === 'perp').map((b) => [b.symbol.toUpperCase(), b]));
+  const arbMap = new Map(arbDetails.filter((b) => !b.market_type || b.market_type === 'perp').map((b) => [b.symbol.toUpperCase(), b]));
 
   // Определение интервала текущей отчетной недели
-  const now = new Date();
+  const hedgeBoost = mode === 'open' ? getHedgeBoostSchedule(now) : undefined;
   const weekInterval = getReportingWeekInterval(now);
 
   // Находим пересекающиеся символы
@@ -651,11 +703,6 @@ export async function scanCanonicalMarketMatrix(
           return;
         }
 
-        const rhBids = rhOb.bids;
-        const rhAsks = rhOb.asks;
-        const arbBids = arbOb.bids;
-        const arbAsks = arbOb.asks;
-
         const rhPrice = parseFloat(rhInfo.mark_price || '0') || (typeof rhInfo.last_trade_price === 'number' ? rhInfo.last_trade_price : 0) || 1;
         const arbPrice = parseFloat(arbInfo.mark_price || '0') || (typeof arbInfo.last_trade_price === 'number' ? arbInfo.last_trade_price : 0) || 1;
 
@@ -680,41 +727,18 @@ export async function scanCanonicalMarketMatrix(
           earningsText = '🔥 НОВЫЙ ЛИСТИНГ НЕДЕЛИ';
         }
 
-        const isStock = isStockSymbol(sym);
         const assetType = getAssetType(sym);
         const macro = getAssetMacroRisk(sym);
 
-        // Week 13+ Единое протокольное направление (2.5x Hedge Boost):
-        // Core LONG + RH SHORT для всех категорий (Crypto, Commodities, Pre-IPOs, Equities).
-        // Вход: RH Short (продаем в rhBids), Core Long (покупаем из arbAsks)
-        // Выход: Core Long закрытие (продаем в arbBids), RH Short закрытие (откупаем из rhAsks)
-        const sellSide = mode === 'open' ? rhBids : arbBids;
-        const buySide = mode === 'open' ? arbAsks : rhAsks;
-
-        const wallRhL1 = mode === 'open'
-          ? `$${rhBids[0].price} ($${Math.round(rhBids[0].price * rhBids[0].size)})`
-          : `$${rhAsks[0].price} ($${Math.round(rhAsks[0].price * rhAsks[0].size)})`;
-        const wallRhL2 = mode === 'open'
-          ? (rhBids[1] ? `$${rhBids[1].price} ($${Math.round(rhBids[1].price * rhBids[1].size)})` : '—')
-          : (rhAsks[1] ? `$${rhAsks[1].price} ($${Math.round(rhAsks[1].price * rhAsks[1].size)})` : '—');
-
-        const wallArbL1 = mode === 'open'
-          ? `$${arbAsks[0].price} ($${Math.round(arbAsks[0].price * arbAsks[0].size)})`
-          : `$${arbBids[0].price} ($${Math.round(arbBids[0].price * arbBids[0].size)})`;
-        const wallArbL2 = mode === 'open'
-          ? (arbAsks[1] ? `$${arbAsks[1].price} ($${Math.round(arbAsks[1].price * arbAsks[1].size)})` : '—')
-          : (arbBids[1] ? `$${arbBids[1].price} ($${Math.round(arbBids[1].price * arbBids[1].size)})` : '—');
-
-        const rhL1Cash = mode === 'open' ? rhBids[0].price * rhBids[0].size : rhAsks[0].price * rhAsks[0].size;
-        const arbL1Cash = mode === 'open' ? arbAsks[0].price * arbAsks[0].size : arbBids[0].price * arbBids[0].size;
-        const maxEntryWall = Math.round(Math.min(rhL1Cash, arbL1Cash));
-
-        let edgeSpreadPct = 0.05;
-        if (mode === 'open' && arbAsks[0]?.price > 0 && rhBids[0]?.price > 0) {
-          edgeSpreadPct = parseFloat((((arbAsks[0].price - rhBids[0].price) / rhBids[0].price) * 100).toFixed(3));
-        } else if (rhAsks[0]?.price > 0 && arbBids[0]?.price > 0) {
-          edgeSpreadPct = parseFloat((((rhAsks[0].price - arbBids[0].price) / arbBids[0].price) * 100).toFixed(3));
-        }
+        const rhBuys = mode === 'close' || (hedgeBoost?.reverseRwa === true && assetType !== 'Crypto');
+        const rhLevels = rhBuys ? rhOb.asks : rhOb.bids;
+        const coreLevels = rhBuys ? arbOb.bids : arbOb.asks;
+        const sellSide = rhBuys ? coreLevels : rhLevels;
+        const buySide = rhBuys ? rhLevels : coreLevels;
+        const sellMarket = rhBuys ? arbInfo : rhInfo;
+        const buyMarket = rhBuys ? rhInfo : arbInfo;
+        const maxEntryWall = Math.round(Math.min(rhLevels[0].price * rhLevels[0].size, coreLevels[0].price * coreLevels[0].size));
+        const edgeSpreadPct = Number((100 * (buySide[0].price - sellSide[0].price) / sellSide[0].price).toFixed(3));
 
         const sizeDecimals = Math.min(rhInfo.supported_size_decimals ?? rhInfo.size_decimals ?? 8, arbInfo.supported_size_decimals ?? arbInfo.size_decimals ?? 8);
         const walk100 = simulateOrderbookWalk({
@@ -733,8 +757,8 @@ export async function scanCanonicalMarketMatrix(
 
         const allowedLeverage = Math.max(rhInfo.min_initial_margin_fraction ?? 0, arbInfo.min_initial_margin_fraction ?? 0) * 7 <= 10_000;
         const meetsLimits = (walk: OrderbookWalkResult) => walk.baseQuantity >= Math.max(Number(rhInfo.min_base_amount ?? 0), Number(arbInfo.min_base_amount ?? 0)) &&
-          walk.baseQuantity * walk.avgSellPrice >= Number(rhInfo.min_quote_amount ?? 0) &&
-          walk.baseQuantity * walk.avgBuyPrice >= Number(arbInfo.min_quote_amount ?? 0);
+          walk.baseQuantity * walk.avgSellPrice >= Number(sellMarket.min_quote_amount ?? 0) &&
+          walk.baseQuantity * walk.avgBuyPrice >= Number(buyMarket.min_quote_amount ?? 0);
         const fullDepth = !walk100.exhausted;
         const halfDepth = !walk50.exhausted;
         const availableFull = allowedLeverage && fullDepth && meetsLimits(walk100);
@@ -748,7 +772,7 @@ export async function scanCanonicalMarketMatrix(
         rows.push({
           symbol: sym,
           type: assetType,
-          isStock,
+          isStock: assetType === 'Stock',
           earningsText,
           hasEarningsBoost: hasBoost,
           daysUntilEarnings: earnings.daysUntilEarnings,
@@ -758,10 +782,11 @@ export async function scanCanonicalMarketMatrix(
           loss50Pct: walk50.lossPct,
           oiRobinhoodUsd: oiRh,
           oiArbitrumUsd: oiArb,
-          wallRhL1,
-          wallRhL2,
-          wallArbL1,
-          wallArbL2,
+          wallRhL1: formatWall(rhLevels[0]),
+          wallRhL2: formatWall(rhLevels[1]),
+          wallArbL1: formatWall(coreLevels[0]),
+          wallArbL2: formatWall(coreLevels[1]),
+          rhBookSide: rhBuys ? 'ask' : 'bid',
           maxEntryWallUsd: maxEntryWall,
           edgeSpreadPct,
           macroRisk: macro,
@@ -797,9 +822,10 @@ export async function scanCanonicalMarketMatrix(
     sizing,
     topRows: top5,
     mode,
+    hedgeBoost,
   });
 
-  const fileContent = generateCanonicalJsonFile(sortedRows, { ...sizing, totalEquity: rh.equity + arb.equity }, selected, mode);
+  const fileContent = generateCanonicalJsonFile(sortedRows, { ...sizing, totalEquity: rh.equity + arb.equity }, selected, mode, hedgeBoost);
 
   return { topCardsText, fileContent };
 }
