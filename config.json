@@ -632,7 +632,7 @@
       "id": "COIN_W2",
       "symbol": "COIN",
       "walletSlot": "w2",
-      "active": true,
+      "active": false,
       "legs": [
         {
           "id": "rh_coin_w2_short",
@@ -660,7 +660,7 @@
         }
       ],
       "createdAt": 1795873698187,
-      "updatedAt": 1795873698187,
+      "updatedAt": 1796289653846,
       "entryJournalMarker": "[open:w2:COIN:1795873698187]"
     },
     {
