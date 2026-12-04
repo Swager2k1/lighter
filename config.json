@@ -773,7 +773,7 @@
       "id": "MU_W2",
       "symbol": "MU",
       "walletSlot": "w2",
-      "active": true,
+      "active": false,
       "legs": [
         {
           "id": "rh_mu_w2_short",
@@ -801,7 +801,7 @@
         }
       ],
       "createdAt": 1796290304287,
-      "updatedAt": 1796290304287,
+      "updatedAt": 1796420902706,
       "entryJournalMarker": "[open:w2:MU:1796290304287]"
     }
   ],
