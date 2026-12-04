@@ -496,7 +496,7 @@
       "id": "SKHY_W1",
       "symbol": "SKHY",
       "walletSlot": "w1",
-      "active": true,
+      "active": false,
       "legs": [
         {
           "id": "rh_skhy_w1_long",
@@ -524,7 +524,7 @@
         }
       ],
       "createdAt": 1796336796655,
-      "updatedAt": 1796336796655,
+      "updatedAt": 1796366117953,
       "entryJournalMarker": "[open:w1:SKHY:1796336796655]"
     },
     {
@@ -809,7 +809,7 @@
     "id": "SKHY_W1",
     "symbol": "SKHY",
     "walletSlot": "w1",
-    "active": true,
+    "active": false,
     "legs": [
       {
         "id": "rh_skhy_w1_long",
@@ -837,7 +837,7 @@
       }
     ],
     "createdAt": 1796336796655,
-    "updatedAt": 1796336796655,
+    "updatedAt": 1796366117953,
     "entryJournalMarker": "[open:w1:SKHY:1796336796655]"
   }
 }
