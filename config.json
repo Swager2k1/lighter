@@ -738,36 +738,36 @@
       "id": "MU_W1",
       "symbol": "MU",
       "walletSlot": "w1",
-      "active": false,
+      "active": true,
       "legs": [
         {
-          "id": "rh_mu_w1_short",
-          "name": "RH W1 (Short)",
+          "id": "rh_mu_w1_long",
+          "name": "RH W1 (Long)",
           "venue": "lighter",
-          "size": 40.6,
-          "entryPrice": 723.7593911822661,
-          "side": "short",
-          "margin": 4197.8,
+          "size": 39.2,
+          "entryPrice": 753.8206238520407,
+          "side": "long",
+          "margin": 4221.4,
           "leverage": 7,
-          "liquidationPrice": 844.2857708894878,
+          "liquidationPrice": 619.6940386723838,
           "walletAddress": "0xf5FC58036A680707DB6E7df869bb616A6d35aF7f"
         },
         {
-          "id": "core_mu_w1_long",
-          "name": "Core W1 (Long)",
+          "id": "core_mu_w1_short",
+          "name": "Core W1 (Short)",
           "venue": "lighter",
-          "size": 40.6,
-          "entryPrice": 724.7758201231527,
-          "side": "long",
-          "margin": 4203.7,
+          "size": 39.2,
+          "entryPrice": 753.787817882653,
+          "side": "short",
+          "margin": 4221.21,
           "leverage": 7,
-          "liquidationPrice": 575.8203028287035,
+          "liquidationPrice": 919.9815995640975,
           "walletAddress": "0xf5FC58036A680707DB6E7df869bb616A6d35aF7f"
         }
       ],
-      "createdAt": 1796162915863,
-      "updatedAt": 1796245474797,
-      "entryJournalMarker": "[open:w1:MU:1796162915863]"
+      "createdAt": 1796588031744,
+      "updatedAt": 1796588031744,
+      "entryJournalMarker": "[open:w1:MU:1796588031744]"
     },
     {
       "id": "MU_W2",
@@ -806,38 +806,38 @@
     }
   ],
   "currentHedge": {
-    "id": "SNDK_W1",
-    "symbol": "SNDK",
+    "id": "MU_W1",
+    "symbol": "MU",
     "walletSlot": "w1",
     "active": true,
     "legs": [
       {
-        "id": "rh_sndk_w1_long",
+        "id": "rh_mu_w1_long",
         "name": "RH W1 (Long)",
         "venue": "lighter",
-        "size": 273,
-        "entryPrice": 107.63133123443222,
+        "size": 39.2,
+        "entryPrice": 753.8206238520407,
         "side": "long",
-        "margin": 4197.62,
+        "margin": 4221.4,
         "leverage": 7,
-        "liquidationPrice": 81.4430126568467,
+        "liquidationPrice": 619.6940386723838,
         "walletAddress": "0xf5FC58036A680707DB6E7df869bb616A6d35aF7f"
       },
       {
-        "id": "core_sndk_w1_short",
+        "id": "core_mu_w1_short",
         "name": "Core W1 (Short)",
         "venue": "lighter",
-        "size": 273,
-        "entryPrice": 107.58006725641025,
+        "size": 39.2,
+        "entryPrice": 753.787817882653,
         "side": "short",
-        "margin": 4195.62,
+        "margin": 4221.21,
         "leverage": 7,
-        "liquidationPrice": 134.61737665990967,
+        "liquidationPrice": 919.9815995640975,
         "walletAddress": "0xf5FC58036A680707DB6E7df869bb616A6d35aF7f"
       }
     ],
-    "createdAt": 1796586945901,
-    "updatedAt": 1796586945901,
-    "entryJournalMarker": "[open:w1:SNDK:1796586945901]"
+    "createdAt": 1796588031744,
+    "updatedAt": 1796588031744,
+    "entryJournalMarker": "[open:w1:MU:1796588031744]"
   }
 }
