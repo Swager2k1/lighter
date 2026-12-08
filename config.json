@@ -496,7 +496,7 @@
       "id": "SKHY_W1",
       "symbol": "SKHY",
       "walletSlot": "w1",
-      "active": true,
+      "active": false,
       "legs": [
         {
           "id": "rh_skhy_w1_long",
@@ -524,7 +524,7 @@
         }
       ],
       "createdAt": 1796646602268,
-      "updatedAt": 1796646602268,
+      "updatedAt": 1796733784486,
       "entryJournalMarker": "[open:w1:SKHY:1796646602268]"
     },
     {
