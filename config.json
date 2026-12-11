@@ -808,7 +808,7 @@
       "id": "INTC_W2",
       "symbol": "INTC",
       "walletSlot": "w2",
-      "active": true,
+      "active": false,
       "legs": [
         {
           "id": "rh_intc_w2_long",
@@ -836,7 +836,7 @@
         }
       ],
       "createdAt": 1796851337259,
-      "updatedAt": 1796851337259,
+      "updatedAt": 1796971604121,
       "entryJournalMarker": "[open:w2:INTC:1796851337259]"
     }
   ],
