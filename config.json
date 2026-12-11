@@ -839,41 +839,76 @@
       "createdAt": 1796851337259,
       "updatedAt": 1796971604121,
       "entryJournalMarker": "[open:w2:INTC:1796851337259]"
+    },
+    {
+      "id": "MSFT_W1",
+      "symbol": "MSFT",
+      "walletSlot": "w1",
+      "active": true,
+      "legs": [
+        {
+          "id": "rh_msft_w1_long",
+          "name": "RH W1 (Long)",
+          "venue": "lighter",
+          "size": 67,
+          "entryPrice": 440.4030585522388,
+          "side": "long",
+          "margin": 4215.29,
+          "leverage": 7,
+          "liquidationPrice": 388.18378827511924,
+          "walletAddress": "0xf5FC58036A680707DB6E7df869bb616A6d35aF7f"
+        },
+        {
+          "id": "core_msft_w1_short",
+          "name": "Core W1 (Short)",
+          "venue": "lighter",
+          "size": 67,
+          "entryPrice": 440.16353265671637,
+          "side": "short",
+          "margin": 4212.99,
+          "leverage": 7,
+          "liquidationPrice": 537.2247868135053,
+          "walletAddress": "0xf5FC58036A680707DB6E7df869bb616A6d35aF7f"
+        }
+      ],
+      "createdAt": 1797022345514,
+      "updatedAt": 1797022345514,
+      "entryJournalMarker": "[open:w1:MSFT:1797022345514]"
     }
   ],
   "currentHedge": {
-    "id": "AMZN_W1",
-    "symbol": "AMZN",
+    "id": "MSFT_W1",
+    "symbol": "MSFT",
     "walletSlot": "w1",
     "active": true,
     "legs": [
       {
-        "id": "rh_amzn_w1_long",
+        "id": "rh_msft_w1_long",
         "name": "RH W1 (Long)",
         "venue": "lighter",
-        "size": 115,
-        "entryPrice": 252.62393800869566,
+        "size": 67,
+        "entryPrice": 440.4030585522388,
         "side": "long",
-        "margin": 4155.83,
-        "leverage": 6.99,
-        "liquidationPrice": 223.1817711340206,
+        "margin": 4215.29,
+        "leverage": 7,
+        "liquidationPrice": 388.18378827511924,
         "walletAddress": "0xf5FC58036A680707DB6E7df869bb616A6d35aF7f"
       },
       {
-        "id": "core_amzn_w1_short",
+        "id": "core_msft_w1_short",
         "name": "Core W1 (Short)",
         "venue": "lighter",
-        "size": 115,
-        "entryPrice": 252.62371451304347,
+        "size": 67,
+        "entryPrice": 440.16353265671637,
         "side": "short",
-        "margin": 4150.25,
+        "margin": 4212.99,
         "leverage": 7,
-        "liquidationPrice": 316.45394723512027,
+        "liquidationPrice": 537.2247868135053,
         "walletAddress": "0xf5FC58036A680707DB6E7df869bb616A6d35aF7f"
       }
     ],
-    "createdAt": 1797021349269,
-    "updatedAt": 1797021349269,
-    "entryJournalMarker": "[open:w1:AMZN:1797021349269]"
+    "createdAt": 1797022345514,
+    "updatedAt": 1797022345514,
+    "entryJournalMarker": "[open:w1:MSFT:1797022345514]"
   }
 }
