@@ -462,7 +462,7 @@
       "id": "SNDK_W1",
       "symbol": "SNDK",
       "walletSlot": "w1",
-      "active": true,
+      "active": false,
       "legs": [
         {
           "id": "rh_sndk_w1_long",
@@ -490,7 +490,7 @@
         }
       ],
       "createdAt": 1796935080026,
-      "updatedAt": 1796935080026,
+      "updatedAt": 1797019141776,
       "entryJournalMarker": "[open:w1:SNDK:1796935080026]"
     },
     {
