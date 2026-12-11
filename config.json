@@ -669,7 +669,7 @@
       "id": "AMZN_W1",
       "symbol": "AMZN",
       "walletSlot": "w1",
-      "active": true,
+      "active": false,
       "legs": [
         {
           "id": "rh_amzn_w1_long",
@@ -697,7 +697,7 @@
         }
       ],
       "createdAt": 1796935266916,
-      "updatedAt": 1796935266916,
+      "updatedAt": 1797019154217,
       "entryJournalMarker": "[open:w1:AMZN:1796935266916]"
     },
     {
